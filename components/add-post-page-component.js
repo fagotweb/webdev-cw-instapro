@@ -1,10 +1,12 @@
 import { renderHeaderComponent } from "./header-component.js";
 import { renderUploadImageComponent } from "./upload-image-component.js";
-import { uploadImage } from "../api.js";
+import { commentUser } from "../api.js";
+import { goToPage } from "../index.js";
+import { POSTS_PAGE } from "../routes.js";
 
 let imageUrl = "";
 
-export function renderAddPostPageComponent({ appEl, onAddPostClick }) {
+export function renderAddPostPageComponent({ appEl }) {
   const render = () => {
     // @TODO: Реализовать страницу добавления поста
     const appHtml = `
@@ -36,33 +38,19 @@ export function renderAddPostPageComponent({ appEl, onAddPostClick }) {
       },
     });
 
-    
-
     document.getElementById("add-button").addEventListener("click", () => {
-
       const description = document.getElementById("description-input").value;
 
-    if (!description) {
-          alert("Введите комментарий");
-          return;
-        }
+      if (!description) {
+        alert("Введите комментарий");
+        return;
+      }
 
-
-      uploadImage({ file })
-                .then((user) => {
-                  onAddPostClick(user.user);
-                })
-                // .catch((error) => {
-                //   console.warn(error);
-                //   setError(error.message);
-                // });
-      // onAddPostClick({
-      //   description: "Описание картинки",
-      //   imageUrl: "https://image.png",
-      // });
+      commentUser({ description, imageUrl }).then((user) => {
+        console.log(user);
+        goToPage(POSTS_PAGE);
+      });
     });
-
-
   };
 
   render();

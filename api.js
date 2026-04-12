@@ -1,8 +1,10 @@
 // Замени на свой, чтобы получить независимый от других набор данных.
 // "боевая" версия инстапро лежит в ключе prod
-const personalKey = "prod";
+const basePostHost = "https://webdev-api.sky.pro";
+const personalKey = "za";
 const baseHost = "https://webdev-hw-api.vercel.app";
-const postsHost = `${baseHost}/api/v1/${personalKey}/instapro`;
+const postsHost = `${basePostHost}/api/v1/${personalKey}/instapro`;
+import { getToken } from "./index.js";
 
 export function getPosts({ token }) {
   return fetch(postsHost, {
@@ -63,6 +65,37 @@ export function uploadImage({ file }) {
   return fetch(baseHost + "/api/upload/image", {
     method: "POST",
     body: data,
+  }).then((response) => {
+    return response.json();
+  });
+}
+
+export function commentUser({ description, imageUrl }) {
+  return fetch(postsHost, {
+    method: "POST",
+    headers: {
+      Authorization: getToken(),
+    },
+    body: JSON.stringify({
+      description,
+      imageUrl,
+    }),
+  }).then((response) => {
+    return response.json();
+  });
+}
+
+export function likePost(postId, isLiked) {
+  const method = isLiked ? "dislike" : "like";
+  console.log(postId);
+  return fetch(`${postsHost}/${postId}/${method}`, {
+    method: "POST",
+    headers: {
+      Authorization: getToken(),
+    },
+    body: JSON.stringify({
+      postId,
+    }),
   }).then((response) => {
     return response.json();
   });

@@ -15,12 +15,21 @@ import {
   removeUserFromLocalStorage,
   saveUserToLocalStorage,
 } from "./helpers.js";
+import { renderUserPostsPageComponent } from "./components/posts-user-page-component.js";
+// import { format } from "date-fns";
+
+// import { format, addDays } from './date-fns';
+
+// const today = new Date();
+// const formattedDate = format(today, 'dd/MM/yyyy'); // Форматирование даты
+// const result = addDays(today, 10); // Добавление дней
+// console.log (formattedDate)
 
 export let user = getUserFromLocalStorage();
 export let page = null;
 export let posts = [];
 
-const getToken = () => {
+export const getToken = () => {
   const token = user ? `Bearer ${user.token}` : undefined;
   return token;
 };
@@ -69,9 +78,16 @@ export const goToPage = (newPage, data) => {
     if (newPage === USER_POSTS_PAGE) {
       // @@TODO: реализовать получение постов юзера из API
       console.log("Открываю страницу пользователя: ", data.userId);
+      const userId = data.userId;
+      console.log(userId);
       page = USER_POSTS_PAGE;
       posts = [];
-      return renderApp();
+      // return renderApp(userId);
+      return getPosts({ token: getToken() }).then((newPosts) => {
+        page = USER_POSTS_PAGE;
+        posts = newPosts;
+        renderApp(userId);
+      });
     }
 
     page = newPage;
@@ -83,7 +99,7 @@ export const goToPage = (newPage, data) => {
   throw new Error("страницы не существует");
 };
 
-const renderApp = () => {
+const renderApp = (userId) => {
   const appEl = document.getElementById("app");
   if (page === LOADING_PAGE) {
     return renderLoadingPageComponent({
@@ -109,9 +125,11 @@ const renderApp = () => {
   if (page === ADD_POSTS_PAGE) {
     return renderAddPostPageComponent({
       appEl,
-      onAddPostClick({ description, imageUrl }) {
-        // @TODO: реализовать добавление поста в API
-        console.log("Добавляю пост...", { description, imageUrl });
+      commentUser({ description, imageUrl }) {
+        (description,
+          imageUrl,
+          // @TODO: реализовать добавление поста в API
+          console.log("Добавляю пост...", { description, imageUrl }));
         goToPage(POSTS_PAGE);
       },
     });
@@ -125,8 +143,11 @@ const renderApp = () => {
 
   if (page === USER_POSTS_PAGE) {
     // @TODO: реализовать страницу с фотографиями отдельного пользвателя
-    appEl.innerHTML = "Здесь будет страница фотографий пользователя";
-    return;
+
+    return renderUserPostsPageComponent({
+      appEl,
+      userId,
+    });
   }
 };
 
