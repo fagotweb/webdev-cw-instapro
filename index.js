@@ -17,16 +17,6 @@ import {
 } from "./helpers.js";
 import { renderUserPostsPageComponent } from "./components/posts-user-page-component.js";
 
-
-// import { format } from "date-fns";
-
-// import { format, addDays } from './date-fns';
-
-// const today = new Date();
-// const formattedDate = format(today, 'dd/MM/yyyy'); // Форматирование даты
-// const result = addDays(today, 10); // Добавление дней
-// console.log (formattedDate)
-
 export let user = getUserFromLocalStorage();
 export let page = null;
 export let posts = [];
@@ -78,13 +68,11 @@ export const goToPage = (newPage, data) => {
     }
 
     if (newPage === USER_POSTS_PAGE) {
-      // @@TODO: реализовать получение постов юзера из API
       console.log("Открываю страницу пользователя: ", data.userId);
       const userId = data.userId;
       console.log(userId);
       page = USER_POSTS_PAGE;
       posts = [];
-      // return renderApp(userId);
       return getPosts({ token: getToken() }).then((newPosts) => {
         page = USER_POSTS_PAGE;
         posts = newPosts;
@@ -128,11 +116,7 @@ const renderApp = (userId) => {
     return renderAddPostPageComponent({
       appEl,
       commentUser({ description, imageUrl }) {
-        (description,
-          imageUrl,
-          // @TODO: реализовать добавление поста в API
-          console.log("Добавляю пост...", { description, imageUrl }));
-        goToPage(POSTS_PAGE);
+        (description, imageUrl, goToPage(POSTS_PAGE));
       },
     });
   }
@@ -144,8 +128,6 @@ const renderApp = (userId) => {
   }
 
   if (page === USER_POSTS_PAGE) {
-    // @TODO: реализовать страницу с фотографиями отдельного пользвателя
-
     return renderUserPostsPageComponent({
       appEl,
       userId,

@@ -7,17 +7,8 @@ import { subDays } from "../node_modules/date-fns/subDays.js";
 import { formatDistanceToNow } from "../node_modules/date-fns/formatDistanceToNow.js";
 import { ru } from "../node_modules/date-fns/locale/ru.js";
 
-export function renderUserPostsPageComponent({ appEl, userId }) {
-  // @TODO: реализовать рендер постов из api
-  console.log("Актуальный список постов:", posts);
-
-  /**
-   * @TODO: чтобы отформатировать дату создания поста в виде "19 минут назад"
-   * можно использовать https://date-fns.org/v2.29.3/docs/formatDistanceToNow
-   */
-
+export function renderUserPostsPageComponent({ appEl, userId }) {  
   const userPosts = posts.filter((post) => post.user.id === userId);
-  console.log(userPosts);
   const appHtml = userPosts
     .map((userPosts) => {
       formatDistance(subDays(new Date(), 3), new Date(), { addSuffix: true });
@@ -31,7 +22,9 @@ export function renderUserPostsPageComponent({ appEl, userId }) {
       <li class="post">
         <div class="post-header" data-user-id=${userPosts.user.id}>
             <img src=${userPosts.user.imageUrl} class="post-header__user-image">
-            <p class="post-header__user-name">${userPosts.user.name}</p>
+            <p class="post-header__user-name">${userPosts.user.name
+              .replaceAll("<", "&lt;")
+              .replaceAll(">", "&gt;")}</p>
         </div>
         <div class="post-image-container">
           <img class="post-image" src=${userPosts.imageUrl}>
@@ -45,8 +38,12 @@ export function renderUserPostsPageComponent({ appEl, userId }) {
           </p>
         </div>
         <p class="post-text">
-          <span class="user-name">${userPosts.user.name}</span>
-          ${userPosts.description}
+          <span class="user-name">${userPosts.user.name
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")}</span>
+          ${userPosts.description
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")}
         </p>
         <p class="post-date">
           ${dateAdd}
@@ -74,8 +71,7 @@ export function renderUserPostsPageComponent({ appEl, userId }) {
 
   for (let lakeEl of document.querySelectorAll(".like-button")) {
     lakeEl.addEventListener("click", () => {
-      const postId = lakeEl.dataset.postId;
-      console.log(postId);
+      const postId = lakeEl.dataset.postId;      
       const post = posts.find((post) => post.id === postId);
 
       if (!user || !user._id) {

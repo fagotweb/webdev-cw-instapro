@@ -1,8 +1,6 @@
-// Замени на свой, чтобы получить независимый от других набор данных.
-// "боевая" версия инстапро лежит в ключе prod
+
 const basePostHost = "https://webdev-api.sky.pro";
 const personalKey = "za";
-const baseHost = "https://webdev-hw-api.vercel.app";
 const postsHost = `${basePostHost}/api/v1/${personalKey}/instapro`;
 import { getToken } from "./index.js";
 
@@ -17,7 +15,11 @@ export function getPosts({ token }) {
       if (response.status === 401) {
         throw new Error("Нет авторизации");
       }
-
+      if (response.status === 500) {
+        throw new Error(
+          "Сейчас этот функционал не работает по техническим причинам. Попробуйте позже",
+        );
+      }
       return response.json();
     })
     .then((data) => {
@@ -66,6 +68,11 @@ export function uploadImage({ file }) {
     method: "POST",
     body: data,
   }).then((response) => {
+    if (response.status === 500) {
+      throw new Error(
+        "Сейчас этот функционал не работает по техническим причинам. Попробуйте позже",
+      );
+    }
     return response.json();
   });
 }
@@ -81,6 +88,11 @@ export function commentUser({ description, imageUrl }) {
       imageUrl,
     }),
   }).then((response) => {
+    if (response.status === 500) {
+      throw new Error(
+        "Сейчас этот функционал не работает по техническим причинам. Попробуйте позже",
+      );
+    }
     return response.json();
   });
 }
@@ -97,6 +109,11 @@ export function likePost(postId, isLiked) {
       postId,
     }),
   }).then((response) => {
+    if (response.status === 500) {
+      throw new Error(
+        "Сейчас этот функционал не работает по техническим причинам. Попробуйте позже",
+      );
+    }
     return response.json();
   });
 }

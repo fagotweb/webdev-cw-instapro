@@ -8,7 +8,6 @@ let imageUrl = "";
 
 export function renderAddPostPageComponent({ appEl }) {
   const render = () => {
-    // @TODO: Реализовать страницу добавления поста
     const appHtml = `
     <div class="page-container">
       <div class="header-container"></div>
@@ -46,8 +45,7 @@ export function renderAddPostPageComponent({ appEl }) {
         return;
       }
 
-      commentUser({ description, imageUrl }).then((user) => {
-        console.log(user);
+      commentUser({ description, imageUrl }).then((user) => {        
         goToPage(POSTS_PAGE);
       });
     });
