@@ -8,14 +8,6 @@ import { formatDistanceToNow } from "../node_modules/date-fns/formatDistanceToNo
 import { ru } from "../node_modules/date-fns/locale/ru.js";
 
 export function renderPostsPageComponent({ appEl }) {
-  // @TODO: реализовать рендер постов из api
-  console.log("Актуальный список постов:", posts);
-
-  /**
-   * @TODO: чтобы отформатировать дату создания поста в виде "19 минут назад"
-   * можно использовать https://date-fns.org/v2.29.3/docs/formatDistanceToNow
-   */
-
   const appHtml = posts
     .map((posts) => {
       formatDistance(subDays(new Date(), 3), new Date(), { addSuffix: true });
@@ -29,7 +21,9 @@ export function renderPostsPageComponent({ appEl }) {
       <li class="post">
         <div class="post-header" data-user-id=${posts.user.id}>
             <img src=${posts.user.imageUrl} class="post-header__user-image">
-            <p class="post-header__user-name">${posts.user.name}</p>
+            <p class="post-header__user-name">${posts.user.name
+              .replaceAll("<", "&lt;")
+              .replaceAll(">", "&gt;")}</p>
         </div>
         <div class="post-image-container">
           <img class="post-image" src=${posts.imageUrl}>
@@ -43,8 +37,10 @@ export function renderPostsPageComponent({ appEl }) {
           </p>
         </div>
         <p class="post-text">
-          <span class="user-name">${posts.user.name}</span>
-          ${posts.description}
+          <span class="user-name">${posts.user.name
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")}</span>
+          ${posts.description.replaceAll("<", "&lt;").replaceAll(">", "&gt;")}
         </p>
         <p class="post-date">
           ${dateAdd}
@@ -72,8 +68,7 @@ export function renderPostsPageComponent({ appEl }) {
 
   for (let lakeEl of document.querySelectorAll(".like-button")) {
     lakeEl.addEventListener("click", () => {
-      const postId = lakeEl.dataset.postId;
-      console.log(postId);
+      const postId = lakeEl.dataset.postId;      
       const post = posts.find((post) => post.id === postId);
 
       if (!user || !user._id) {
